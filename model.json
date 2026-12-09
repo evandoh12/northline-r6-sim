@@ -1,0 +1,557 @@
+{
+  "home": [
+    0,
+    -25,
+    35,
+    0,
+    0,
+    20
+  ],
+  "instances": [
+    {
+      "part": "MG996R_body_R3",
+      "node": "arm_base_link",
+      "position": [
+        26.3353,
+        -8.97657E-06,
+        43.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "MG996R_body_R3",
+      "node": "arm_shoulder_link",
+      "position": [
+        -30.3992,
+        0.42224100000000003,
+        -41.7
+      ],
+      "rotation": [
+        90,
+        0,
+        -90
+      ]
+    },
+    {
+      "part": "MG996R_body_R3",
+      "node": "arm_upper_arm_link",
+      "position": [
+        -112.57000000000001,
+        -15.5,
+        18.700000000000003
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ]
+    },
+    {
+      "part": "MG996R_body_R3",
+      "node": "arm_lower_arm_link",
+      "position": [
+        -122.39999999999999,
+        5.2,
+        18.700000000000003
+      ],
+      "rotation": [
+        180,
+        0,
+        180
+      ]
+    },
+    {
+      "part": "MG996R_body_R3",
+      "node": "arm_wrist_link",
+      "position": [
+        8.32667E-14,
+        -50.4,
+        30.599999999999998
+      ],
+      "rotation": [
+        90,
+        0,
+        -90
+      ]
+    },
+    {
+      "part": "MG996R_body_R3",
+      "node": "arm_gripper_link",
+      "position": [
+        7.7,
+        0.1,
+        -23.400000000000002
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "Base_MG996R_R3",
+      "node": "arm_base_link",
+      "position": [
+        -6.36471,
+        -8.97657E-06,
+        -2.4
+      ],
+      "rotation": [
+        -135.00000000019327,
+        90,
+        -135.00000000019327
+      ]
+    },
+    {
+      "part": "Shoulder_MG996R_R3",
+      "node": "arm_shoulder_link",
+      "position": [
+        12.2008,
+        0.0222413,
+        46.4
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "Upper_arm_MG996R_R3",
+      "node": "arm_upper_arm_link",
+      "position": [
+        -65.08500000000001,
+        12.0,
+        18.2
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "Forearm_MG996R_R3",
+      "node": "arm_lower_arm_link",
+      "position": [
+        -64.8499,
+        -32.0,
+        18.2
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "Wrist_pitch_roll_MG996R_R3",
+      "node": "arm_wrist_link",
+      "position": [
+        0.0,
+        -28.0,
+        18.1
+      ],
+      "rotation": [
+        -90,
+        0,
+        -90
+      ]
+    },
+    {
+      "part": "Gripper_body_MG996R_R3",
+      "node": "arm_gripper_link",
+      "position": [
+        8.32667E-14,
+        -0.218214,
+        0.949706
+      ],
+      "rotation": [
+        -180,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "Moving_jaw_MG996R_R3",
+      "node": "arm_moving_jaw_so101_v1_link",
+      "position": [
+        -5.5511199999999994E-14,
+        -5.5511199999999994E-14,
+        18.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "part": "metal_horn_R3",
+      "node": "arm_shoulder_link",
+      "position": [
+        12.500000000000018,
+        -7.592805180458908E-16,
+        18.699999999999996
+      ],
+      "rotation": [
+        -180.0,
+        0.0,
+        180.0
+      ]
+    },
+    {
+      "part": "metal_horn_R3",
+      "node": "arm_upper_arm_link",
+      "position": [
+        12.500000000000007,
+        1.7763568394002505E-14,
+        18.700041000000002
+      ],
+      "rotation": [
+        180.0,
+        2.5444437451708134E-14,
+        -180.0
+      ]
+    },
+    {
+      "part": "metal_horn_R3",
+      "node": "arm_lower_arm_link",
+      "position": [
+        12.499999999999975,
+        1.4210854715202004E-14,
+        18.69999999999983
+      ],
+      "rotation": [
+        179.99999999999997,
+        0.0,
+        179.99999999999997
+      ]
+    },
+    {
+      "part": "metal_horn_R3",
+      "node": "arm_wrist_link",
+      "position": [
+        -1.0302869668521451E-14,
+        12.500000000000014,
+        18.699999999999967
+      ],
+      "rotation": [
+        -180.0,
+        0.0,
+        90.0
+      ]
+    },
+    {
+      "part": "metal_horn_R3",
+      "node": "arm_gripper_link",
+      "position": [
+        -0.6082534543777426,
+        12.485192338736212,
+        18.7
+      ],
+      "rotation": [
+        -179.99999999999994,
+        0.0,
+        87.21087010176952
+      ]
+    },
+    {
+      "part": "metal_horn_R3",
+      "node": "arm_moving_jaw_so101_v1_link",
+      "position": [
+        -12.499999999999957,
+        3.552713678800501E-15,
+        18.7
+      ],
+      "rotation": [
+        -179.99999999999997,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "arm",
+      "parent": null,
+      "position": [
+        0,
+        0.0,
+        2.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_base_link",
+      "parent": "arm",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_shoulder_link_datum",
+      "parent": "arm_base_link",
+      "position": [
+        38.835300000000004,
+        -8.97657E-06,
+        62.4
+      ],
+      "rotation": [
+        -180,
+        0,
+        180
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_shoulder_link",
+      "parent": "arm_shoulder_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": 0
+    },
+    {
+      "id": "arm_upper_arm_link_datum",
+      "parent": "arm_shoulder_link",
+      "position": [
+        -30.3992,
+        -18.2778,
+        -54.199999999999996
+      ],
+      "rotation": [
+        -90,
+        0,
+        -90
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_upper_arm_link",
+      "parent": "arm_upper_arm_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": 1
+    },
+    {
+      "id": "arm_lower_arm_link_datum",
+      "parent": "arm_upper_arm_link",
+      "position": [
+        -112.57000000000001,
+        -28.0,
+        1.73763E-13
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_lower_arm_link",
+      "parent": "arm_lower_arm_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": 2
+    },
+    {
+      "id": "arm_wrist_link_datum",
+      "parent": "arm_lower_arm_link",
+      "position": [
+        -134.9,
+        5.2,
+        3.62355E-14
+      ],
+      "rotation": [
+        0,
+        0,
+        -90
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_wrist_link",
+      "parent": "arm_wrist_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": 3
+    },
+    {
+      "id": "arm_gripper_link_datum",
+      "parent": "arm_wrist_link",
+      "position": [
+        5.5511199999999994E-14,
+        -69.1,
+        18.1
+      ],
+      "rotation": [
+        -90,
+        0,
+        177.2108701017695
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_gripper_link",
+      "parent": "arm_gripper_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": 4
+    },
+    {
+      "id": "arm_moving_jaw_so101_v1_link_datum",
+      "parent": "arm_gripper_link",
+      "position": [
+        20.2,
+        18.8,
+        -23.400000000000002
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_gripper_frame_link_datum",
+      "parent": "arm_gripper_link",
+      "position": [
+        -7.9,
+        -0.21812099999999998,
+        -98.12740000000001
+      ],
+      "rotation": [
+        -180,
+        0,
+        180
+      ],
+      "joint": null
+    },
+    {
+      "id": "arm_moving_jaw_so101_v1_link",
+      "parent": "arm_moving_jaw_so101_v1_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": 5
+    },
+    {
+      "id": "arm_gripper_frame_link",
+      "parent": "arm_gripper_frame_link_datum",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "joint": null
+    }
+  ],
+  "limits": [
+    [
+      -85,
+      85
+    ],
+    [
+      -80,
+      80
+    ],
+    [
+      -80,
+      80
+    ],
+    [
+      -80,
+      80
+    ],
+    [
+      -85,
+      85
+    ],
+    [
+      0,
+      70
+    ]
+  ],
+  "parts": {
+    "Gripper_body_MG996R_R3": "./stl-print-parts-Gripper_body_MG996R_R3.stl",
+    "metal_horn_R3": "./stl-metal_horn_reference.stl",
+    "Moving_jaw_MG996R_R3": "./stl-print-parts-Moving_jaw_MG996R_R3.stl",
+    "Wrist_pitch_roll_MG996R_R3": "./stl-print-parts-Wrist_pitch_roll_MG996R_R3.stl",
+    "Base_MG996R_R3": "./stl-print-parts-Base_MG996R_R3.stl",
+    "Upper_arm_MG996R_R3": "./stl-print-parts-Upper_arm_MG996R_R3.stl",
+    "Shoulder_MG996R_R3": "./stl-print-parts-Shoulder_MG996R_R3.stl",
+    "MG996R_body_R3": "./stl-MG996R_body_reference.stl",
+    "Forearm_MG996R_R3": "./stl-print-parts-Forearm_MG996R_R3.stl"
+  }
+}

@@ -1,0 +1,190 @@
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+export async function start() {
+  const data = await fetch('./model.json').then(r => r.json());
+  const canvas = document.querySelector('canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf1f3f5);
+  const camera = new THREE.PerspectiveCamera(38, 1, 1, 5000);
+  camera.up.set(0,0,1);
+  const orbit = new OrbitControls(camera, canvas);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x78939b, 2));
+  const key = new THREE.DirectionalLight(0xffffff, 3);
+  key.position.set(250,-400,650);
+  scene.add(key);
+  const nodes = new Map(), axes = [];
+  const radians = THREE.MathUtils.degToRad;
+  for (const n of data.nodes) {
+    const group = new THREE.Group();
+    group.position.fromArray(n.position);
+    group.rotation.set(...n.rotation.map(radians));
+    (nodes.get(n.parent) || scene).add(group);
+    nodes.set(n.id, group);
+    if (n.joint != null) axes[n.joint] = {group, factor:n.factor ?? 1, offset:n.offset ?? 0};
+  }
+  const loader = new STLLoader();
+  const meshes = new Map(await Promise.all(Object.entries(data.parts).map(async ([id,url]) =>
+    [id, await loader.loadAsync(url)])));
+  const printed = [], hardware = [], pieces = [];
+  for (const i of data.instances) {
+    const color = data.parts[i.part].includes('print-parts') ? 0xe4a82f : 0x35445a;
+    const mesh = new THREE.Mesh(meshes.get(i.part), new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide}));
+    mesh.position.fromArray(i.position);
+    mesh.rotation.set(...i.rotation.map(radians));
+    nodes.get(i.node).add(mesh);
+    pieces.push({mesh, part:i.part, node:i.node, home:mesh.position.clone()});
+    if (data.parts[i.part].includes("print-parts")) {
+      printed.push(mesh);
+      const button = document.createElement("button");
+      button.textContent = i.part.split("_MG996R")[0].replaceAll("_"," ");
+      button.setAttribute("aria-pressed","false");
+      button.onclick = () => {
+        const select = button.getAttribute("aria-pressed") !== "true";
+        document.querySelectorAll("#parts button").forEach(b=>b.setAttribute("aria-pressed","false"));
+        printed.forEach(p=>p.material.color.setHex(0xe4a82f));
+        button.setAttribute("aria-pressed",String(select));
+        if(select) mesh.material.color.setHex(0x367ed4);
+      };
+      document.querySelector("#parts").append(button);
+    } else hardware.push(mesh);
+  }
+  const names = ['Base','Shoulder','Elbow','Wrist pitch','Wrist roll','Gripper'];
+  let playing = false, began = 0;
+  const demo = document.querySelector('#demo');
+  function stop() { playing = false; demo.textContent = 'Play demo'; }
+  const controls = names.map((name,j) => {
+    const label = document.createElement('label'), value = document.createElement('output');
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    [slider.min,slider.max] = data.limits[j];
+    slider.setAttribute('aria-label',name);
+    const ends = document.createElement("span");
+    ends.className = "ends";
+    for(const bound of data.limits[j]) {
+      const mark = document.createElement("span");
+      mark.textContent = bound + "\u00b0";
+      ends.append(mark);
+    }
+    label.append(name,value,slider,ends);
+    document.querySelector('#joints').append(label);
+    function set(angle) {
+      slider.value = Math.round(angle);
+      value.textContent = slider.value + '\u00b0';
+      const axis = axes[j];
+      axis.group.rotation.z = radians(Number(slider.value)*axis.factor + axis.offset);
+    }
+    slider.oninput = () => {stop(); set(slider.value);};
+    set(data.home[j]);
+    return set;
+  });
+  const box = new THREE.Box3().setFromObject(nodes.get(data.nodes[0].id));
+  box.getCenter(orbit.target);
+  const grid = new THREE.GridHelper(800, 32, 0xb7c4cb, 0xd8dfe2);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = box.min.z - 1;
+  scene.add(grid);
+  const radius = box.getSize(new THREE.Vector3()).length()/2;
+  camera.position.copy(orbit.target).add(new THREE.Vector3(1,-1.6,0.85).normalize().multiplyScalar(radius*3.8));
+  orbit.update();
+  orbit.saveState();
+  document.querySelector("#fit").onclick = () => orbit.reset();
+  document.querySelector("#hardware").onchange = e => hardware.forEach(m=>m.visible=e.target.checked);
+  document.querySelector("#grid").onchange = e => grid.visible=e.target.checked;
+  document.querySelector("#transparent").onchange = e => printed.forEach(m=>{
+    m.material.transparent=e.target.checked;
+    m.material.opacity=e.target.checked ? 0.32 : 1;
+    m.material.depthWrite=!e.target.checked;
+    m.material.needsUpdate=true;
+  });
+  document.querySelector('#home').onclick = () => {stop(); controls.forEach((set,j)=>set(data.home[j]));};
+  demo.onclick = () => {
+    if (playing) return stop();
+    playing = true; began = performance.now(); demo.textContent = 'Pause demo';
+  };
+  new ResizeObserver(() => {
+    const {width,height} = canvas.parentElement.getBoundingClientRect();
+    renderer.setSize(width,height,false); camera.aspect = width/height; camera.updateProjectionMatrix();
+  }).observe(canvas.parentElement);
+  document.querySelector('fieldset').disabled = false;
+  document.querySelector('#status').textContent = 'Ready · 6 joints';
+  const dark = document.querySelector('#dark');
+  function theme() {
+    document.body.classList.toggle('dark', dark.checked);
+    scene.background.setHex(dark.checked ? 0x152131 : 0xf1f3f5);
+    grid.material.transparent = dark.checked;
+    grid.material.opacity = dark.checked ? 0.2 : 1;
+  }
+  try { dark.checked = localStorage.getItem('r6-dark') === 'true'; } catch {}
+  dark.onchange = () => {
+    theme();
+    try { localStorage.setItem('r6-dark', dark.checked); } catch {}
+  };
+  theme();
+  const assembly = document.querySelector('#assembly');
+  const caption = document.querySelector('.caption p');
+  const subtitle = caption.textContent;
+  const stages = pieces.filter(p => printed.includes(p.mesh));
+  let tour;
+  function spread(amount) {
+    for (const p of pieces) p.mesh.position.copy(p.home).addScaledVector(p.offset, amount(p.stage));
+  }
+  function endTour() {
+    spread(() => 0);
+    controls.forEach((set,j) => set(tour.pose[j]));
+    hardware.forEach(m => m.visible = document.querySelector('#hardware').checked);
+    camera.position.copy(tour.camera);
+    orbit.target.copy(tour.target);
+    orbit.update();
+    document.querySelector('fieldset').disabled = false;
+    document.querySelector('#fit').disabled = false;
+    assembly.textContent = 'Show Assembly';
+    caption.textContent = subtitle;
+    tour = null;
+  }
+  assembly.disabled = false;
+  assembly.onclick = () => {
+    if (tour) return endTour();
+    stop();
+    tour = {start:performance.now(), camera:camera.position.clone(), target:orbit.target.clone(),
+      pose:Array.from(document.querySelectorAll('#joints input'), e => Number(e.value))};
+    controls.forEach((set,j) => set(data.home[j]));
+    hardware.forEach(m => m.visible = true);
+    for (const p of pieces) {
+      p.stage = stages.findIndex(s => s.node === p.node);
+      const side = printed.includes(p.mesh) ? 0 : p.part.includes('horn') ? -65 : 65;
+      p.offset = new THREE.Vector3(side,0,p.stage*55)
+        .applyQuaternion(p.mesh.parent.getWorldQuaternion(new THREE.Quaternion()).invert());
+    }
+    spread(() => 1);
+    const sphere = new THREE.Box3().setFromObject(nodes.get(data.nodes[0].id)).getBoundingSphere(new THREE.Sphere());
+    const half = radians(camera.fov/2);
+    const angle = Math.min(half,Math.atan(Math.tan(half)*camera.aspect));
+    orbit.target.copy(sphere.center);
+    camera.position.copy(tour.camera).sub(tour.target).normalize().multiplyScalar(sphere.radius*1.1/Math.sin(angle)).add(sphere.center);
+    orbit.update();
+    spread(() => 0);
+    document.querySelector('fieldset').disabled = true;
+    document.querySelector('#fit').disabled = true;
+    assembly.textContent = 'Exit assembly';
+  };
+  renderer.setAnimationLoop(now => {
+    if (tour) {
+      const elapsed = (now-tour.start)/1000;
+      const step = (elapsed-2.7)/1.4;
+      const smooth = x => THREE.MathUtils.smoothstep(x,0,1);
+      spread(stage => smooth(elapsed/1.4)*(1-smooth(step-stage)));
+      caption.textContent = step < 0 ? 'Exploded view' : step >= stages.length ? 'Assembly complete'
+        : (Math.floor(step)+1)+' / '+stages.length+' · '+stages[Math.floor(step)].part.split('_MG996R')[0].replaceAll('_',' ');
+      if (step > stages.length+1) endTour();
+    }
+    if (playing) controls.forEach((set,j) => set(data.home[j]+[35,18,22,18,30,14][j]*Math.sin((now-began)/1800*(1+j/12))));
+    renderer.render(scene,camera);
+  });
+}
+
+
+
