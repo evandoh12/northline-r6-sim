@@ -27,6 +27,58 @@ export async function start() {
     if (n.joint != null) axes[n.joint] = {group, factor:n.factor ?? 1, offset:n.offset ?? 0};
   }
   const loader = new STLLoader();
+  const requested = new URLSearchParams(location.search).get('part');
+  const printIds = Object.keys(data.parts).filter(id => data.parts[id].includes('print-parts'));
+  if (printIds.includes(requested)) {
+    const label = id => id.split('_MG996R')[0].replaceAll('_', ' ');
+    document.querySelector('.caption h1').textContent = label(requested);
+    document.querySelector('.caption p').textContent = 'Drag to rotate · Scroll to zoom';
+    document.querySelector('aside:last-child').hidden = true;
+    document.querySelector('main').style.gridTemplateColumns = '190px minmax(0,1fr)';
+    document.querySelector('aside small').textContent = 'Choose a part to inspect it in 3D.';
+    const assembly = document.querySelector('#assembly');
+    assembly.disabled = false;
+    assembly.textContent = 'View full assembly';
+    assembly.onclick = () => location.assign('./');
+    for (const id of printIds) {
+      const button = document.createElement('button');
+      button.textContent = label(id);
+      button.setAttribute('aria-pressed', String(id === requested));
+      button.onclick = () => location.assign('?part=' + encodeURIComponent(id));
+      document.querySelector('#parts').append(button);
+    }
+    if (localStorage.getItem('r6-dark') === 'true') {
+      document.body.classList.add('dark');
+      scene.background.setHex(0x101e2b);
+    }
+    const geometry = await loader.loadAsync(data.parts[requested]).catch(error => {
+      document.querySelector('.caption p').textContent = 'Could not load this part. Refresh to retry.';
+      throw error;
+    });
+    geometry.center();
+    geometry.computeBoundingSphere();
+    scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+      color:0x13ad9f, side:THREE.DoubleSide
+    })));
+    function fitPart() {
+      const {width, height} = canvas.parentElement.getBoundingClientRect();
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      const half = radians(camera.fov / 2);
+      const angle = Math.min(half, Math.atan(Math.tan(half) * camera.aspect));
+      orbit.target.set(0, 0, 0);
+      camera.position.set(1, -1.6, 0.85).normalize()
+        .multiplyScalar(geometry.boundingSphere.radius * 1.35 / Math.sin(angle));
+      orbit.update();
+      renderer.render(scene, camera);
+    }
+    orbit.addEventListener('change', () => renderer.render(scene, camera));
+    document.querySelector('#fit').onclick = fitPart;
+    new ResizeObserver(fitPart).observe(canvas.parentElement);
+    fitPart();
+    return;
+  }
   const meshes = new Map(await Promise.all(Object.entries(data.parts).map(async ([id,url]) =>
     [id, await loader.loadAsync(url)])));
   const printed = [], hardware = [], pieces = [];
