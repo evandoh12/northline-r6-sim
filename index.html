@@ -2,10 +2,42 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Northline R6 · Assembly studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px "Segoe UI",sans-serif;color:#192b41;background:#f4f6f8}header{height:60px;background:#17283f;color:white;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:3px solid #eab74c}header img{width:34px;border-radius:50%}header strong{font-size:20px}header a{margin-left:auto;color:#fff}main{display:grid;grid-template-columns:190px minmax(0,1fr) 270px;min-height:calc(100vh - 60px)}aside{background:white;padding:20px 16px;border:1px solid #dae0e6}h2,legend{font-size:16px;font-weight:650;margin:0 0 15px}h3{font-size:13px;color:#526475;margin:22px 0 8px}button{font:inherit;padding:8px 12px;border:1px solid #ccd5df;border-radius:5px;background:white;color:#223850;cursor:pointer}button:hover,button[aria-pressed=true]{background:#e3edf9;border-color:#8facd1}#parts button{display:block;text-align:left;width:100%;border:0;margin:3px 0;font-size:14px}section{position:relative;min-height:550px;overflow:hidden}canvas{position:absolute;width:100%;height:100%;touch-action:none}.caption,.tools{position:absolute;left:18px}.caption{top:18px;pointer-events:none}.caption h1{font-size:22px;margin:0}.caption p,small{color:#526475}.tools{bottom:18px}fieldset{padding:0;border:0;margin:0}#joints label{display:block;margin:0 0 14px;font-size:14px}output{float:right;color:#315e94;font-variant-numeric:tabular-nums}input[type=range]{display:block;width:100%;accent-color:#346abe;margin:8px 0}.ends{display:flex;justify-content:space-between;color:#697787;font:11px monospace}.actions{display:flex;gap:6px}#demo{background:#245aa4;color:white}.opt{display:block;margin:10px 0;font-size:14px}hr{border:0;border-top:1px solid #dbe2e8;margin:20px 0}#status{font-size:13px;color:#46637a}@media(max-width:960px){main{grid-template-columns:150px minmax(0,1fr) 215px}aside{padding:14px 10px}}@media(max-width:720px){main{display:flex;flex-direction:column}section{order:-1;min-height:50vh}#parts{display:flex;flex-wrap:wrap}#parts button{width:auto}header{padding:0 12px}header span{display:none}}
-body.dark{color-scheme:dark;background:#121e2b;color:#edf3fa}.dark aside,.dark button{background:#203044;color:#edf3fa;border-color:#456}.dark button:hover,.dark button[aria-pressed=true]{background:#354d68}.dark h3,.dark small,.dark .ends,.dark .caption p,.dark output,.dark #status{color:#bdd0e2}</style>
+body.dark{color-scheme:dark;background:#121e2b;color:#edf3fa}.dark aside,.dark button{background:#203044;color:#edf3fa;border-color:#456}.dark button:hover,.dark button[aria-pressed=true]{background:#354d68}.dark h3,.dark small,.dark .ends,.dark .caption p,.dark output,.dark #status{color:#bdd0e2}
+body {font:16px "Segoe UI",sans-serif;background:#e9f1f3;color:#112f3b}
+header {height:68px;background:#102534;border-bottom:0}
+header span {color:#9ec7cc}
+main {min-height:calc(100vh - 68px)}
+button {border-radius:9px;font-weight:600;transition:background .15s}
+button:hover,#parts button[aria-pressed=true] {background:#d4f4ef;color:#07594e}
+#assembly {margin-left:auto;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:#ff894d;color:#27170d;border:1px solid #ffaf78;padding:11px 19px;
+  font-size:16px;font-weight:700;box-shadow:0 3px 12px #050e1933}
+#assembly::before {content:"";width:15px;height:8px;transform:skewY(-14deg);
+  border:2px solid currentColor;box-shadow:0 3px #ff894d,0 5px currentColor}
+#assembly:hover {background:#ffa16d}
+#assembly:disabled {opacity:.68}
+#demo {background:#007469;border-color:#007469}
+#demo:hover {background:#005b54}
+.actions button {padding:9px 7px;flex:1;font-size:14px}
+input,input[type=range] {accent-color:#008979}
+output {color:#00695f;font-weight:600}
+.caption p {margin:5px 0}
+.dark aside {background:#172b39;border-color:#294353}
+.dark #parts button {background:transparent}
+.dark #parts button:hover,.dark #parts button[aria-pressed=true] {color:#adfff0;background:#17524f}
+.dark input,.dark input[type=range] {accent-color:#47d6bf}
+.dark output {color:#68e1d0}
+.dark hr {border-color:#35505e}
+@media(max-width:720px){
+ header {gap:7px;padding:0 9px}header strong {font-size:16px}header img {width:25px}
+ #assembly {font-size:14px;padding:10px;gap:7px}
+ section {min-height:58vh}main aside:first-child {order:1}
+}
+@media(max-width:360px){header img{display:none}}
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<header><img src="https://avatars.githubusercontent.com/u/312237440?v=4" alt=""><strong>Northline R6</strong><span>Assembly studio</span></header>
+<header><img src="https://avatars.githubusercontent.com/u/312237440?v=4" alt=""><strong>Northline R6</strong><span>Assembly studio</span><button disabled id="assembly">Show Assembly</button></header>
 <main><aside><h2>Assembly explorer</h2><h3>Printed components</h3><div id="parts"></div><hr><small>Select a part to highlight it in the assembly.</small></aside>
-<section><canvas aria-label="Interactive Northline R6 assembly"></canvas><div class="caption"><h1>Northline R6 assembly</h1><p>MG996R · Six-joint CAD model</p></div><div class="tools"><button disabled id="assembly">Show Assembly</button> <button id="fit">Reset view</button></div></section>
+<section><canvas aria-label="Interactive Northline R6 assembly"></canvas><div class="caption"><h1>Northline R6 assembly</h1><p>MG996R · Six-joint CAD model</p></div><div class="tools"><button id="fit">Reset view</button></div></section>
 <aside><fieldset disabled><legend>Joint positions</legend><div id="joints"></div><div class="actions"><button id="demo">Play demo</button><button id="home">Home pose</button></div><hr><h2>Display</h2><label class="opt"><input type="checkbox" id="dark"> Dark mode</label><label class="opt"><input id="hardware" type="checkbox" checked> Show servo hardware</label><label class="opt"><input id="transparent" type="checkbox"> Transparent printed parts</label><label class="opt"><input id="grid" type="checkbox" checked> Show grid</label></fieldset><p id="status" role="status">Loading assembly…</p><small>CAD preview only. Drag to orbit and scroll to zoom. Collision and load checks are outside this simulation.</small></aside></main>
-<script type="module">import('./viewer.js').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>
+<script type="module">import('./viewer.js?v=2').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>
