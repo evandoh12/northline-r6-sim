@@ -34,10 +34,26 @@ output {color:#00695f;font-weight:600}
  section {min-height:58vh}main aside:first-child {order:1}
 }
 @media(max-width:360px){header img{display:none}}
+#record {color:white;background:#b63143;border-color:#b63143}
+#record[aria-pressed=true] {background:#8b1930}
+#replay:enabled {background:#007469;color:white}
+#macro button:disabled {opacity:.55;cursor:default}
+#macro small {display:block;min-height:36px;font-variant-numeric:tabular-nums}
+#macro h2 {margin-bottom:10px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <header><img src="https://avatars.githubusercontent.com/u/312237440?v=4" alt=""><strong>Northline R6</strong><span>Assembly studio</span><button disabled id="assembly">Show Assembly</button></header>
 <main><aside><h2>Assembly explorer</h2><h3>Printed components</h3><div id="parts"></div><hr><small>Select a part to highlight it in the assembly.</small></aside>
 <section><canvas aria-label="Interactive Northline R6 assembly"></canvas><div class="caption"><h1>Northline R6 assembly</h1><p>MG996R · Six-joint CAD model</p></div><div class="tools"><button id="fit">Reset view</button></div></section>
-<aside><fieldset disabled><legend>Joint positions</legend><div id="joints"></div><div class="actions"><button id="demo">Play demo</button><button id="home">Home pose</button></div><hr><h2>Display</h2><label class="opt"><input type="checkbox" id="dark"> Dark mode</label><label class="opt"><input id="hardware" type="checkbox" checked> Show servo hardware</label><label class="opt"><input id="transparent" type="checkbox"> Transparent printed parts</label><label class="opt"><input id="grid" type="checkbox" checked> Show grid</label></fieldset><p id="status" role="status">Loading assembly…</p><small>CAD preview only. Drag to orbit and scroll to zoom. Collision and load checks are outside this simulation.</small></aside></main>
-<script type="module">import('./viewer.js?v=3').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>
+<aside><fieldset disabled><legend>Joint positions</legend><div id="joints"></div><div class="actions"><button id="demo">Play demo</button><button id="home">Home pose</button></div><hr>
+<div id="macro">
+  <h2>Motion recorder</h2>
+  <div class="actions">
+    <button id="record">Record</button>
+    <button id="replay" disabled>Replay</button>
+  </div>
+  <label class="opt"><input type="checkbox" id="loop"> Loop replay</label>
+  <small id="motionStatus">Press Record, then move the sliders or play the demo.</small>
+</div>
+<hr><h2>Display</h2><label class="opt"><input type="checkbox" id="dark"> Dark mode</label><label class="opt"><input id="hardware" type="checkbox" checked> Show servo hardware</label><label class="opt"><input id="transparent" type="checkbox"> Transparent printed parts</label><label class="opt"><input id="grid" type="checkbox" checked> Show grid</label></fieldset><p id="status" role="status">Loading assembly…</p><small>CAD preview only. Drag to orbit and scroll to zoom. Collision and load checks are outside this simulation.</small></aside></main>
+<script type="module">import('./viewer.js?v=4').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>

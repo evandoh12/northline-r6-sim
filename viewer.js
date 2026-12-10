@@ -156,10 +156,124 @@ export async function start() {
       const axis = axes[j];
       axis.group.rotation.z = radians(pose[j]*axis.factor + axis.offset);
     }
-    slider.oninput = () => {stop(); set(slider.value);};
+    slider.oninput = () => {stopReplay(); stop(); set(slider.value);};
     set(data.home[j]);
     return set;
   });
+  const record = document.querySelector('#record');
+  const replay = document.querySelector('#replay');
+  const loop = document.querySelector('#loop');
+  const message = document.querySelector('#motionStatus');
+  const storageKey = 'northline-r6-motion-v1';
+  const limit = 120000;
+  let frames = [];
+  let recording = null;
+  let replaying = false;
+  let started = 0;
+  let cursor = 0;
+  let saved = false;
+
+  function seconds(ms) {
+    return (ms / 1000).toFixed(1) + ' s';
+  }
+
+  function showRecording() {
+    replay.disabled = !frames.length;
+    if (frames.length) {
+      message.textContent = seconds(frames.at(-1).time) +
+        (saved ? ' saved in this browser.' : ' available in this tab.');
+    }
+  }
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(stored) && stored.length >= 2 && stored[0].time === 0 &&
+        stored.every((frame, i) => Number.isFinite(frame.time) && frame.time <= limit &&
+          (!i || frame.time > stored[i - 1].time) && Array.isArray(frame.pose) &&
+          frame.pose.length === 6 && frame.pose.every((angle, j) =>
+            Number.isFinite(angle) && angle >= data.limits[j][0] && angle <= data.limits[j][1]))) {
+      frames = stored;
+      saved = true;
+      showRecording();
+    }
+  } catch { /* Storage can be unavailable in private browsing. */ }
+
+  function finishRecording() {
+    if (!recording) return;
+    const time = Math.min(limit, performance.now() - started);
+    if (time > recording.at(-1).time) recording.push({time, pose:[...pose]});
+    const moved = recording.some(frame => frame.pose.some((angle,j) => angle !== recording[0].pose[j]));
+    if (moved) {
+      frames = recording;
+      saved = false;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(frames));
+        saved = true;
+      } catch { /* Replay still works in memory. */ }
+    }
+    recording = null;
+    record.textContent = 'Record';
+    record.setAttribute('aria-pressed', 'false');
+    showRecording();
+    if (!moved) message.textContent = frames.length ? 'No movement. Previous recording kept.' : 'Move a slider while recording.';
+  }
+
+  function stopReplay() {
+    if (!replaying) return;
+    replaying = false;
+    replay.textContent = 'Replay';
+    showRecording();
+  }
+
+  record.onclick = () => {
+    if (recording) return finishRecording();
+    stopReplay();
+    recording = [{time:0, pose:[...pose]}];
+    started = performance.now();
+    record.textContent = 'Stop';
+    record.setAttribute('aria-pressed', 'true');
+    replay.disabled = true;
+  };
+
+  replay.onclick = () => {
+    if (replaying) return stopReplay();
+    if (!frames.length || recording) return;
+    stop();
+    cursor = 0;
+    started = performance.now();
+    replaying = true;
+    replay.textContent = 'Stop replay';
+    controls.forEach((set,j) => set(frames[0].pose[j]));
+  };
+
+  function updateMotion(now) {
+    let time = Math.max(0, now - started);
+    if (recording) {
+      if (time >= limit) return finishRecording();
+      const last = recording.at(-1);
+      if (time - last.time >= 16 && pose.some((angle,j) => angle !== last.pose[j])) {
+        // Hold the previous position through pauses between slider movements.
+        if (time - last.time > 40) recording.push({time:time-16, pose:last.pose});
+        recording.push({time, pose:[...pose]});
+      }
+      message.textContent = 'Recording ' + seconds(time) + ' / 120 s';
+    }
+    if (!replaying) return;
+    const duration = frames.at(-1).time;
+    if (time >= duration && loop.checked) {
+      time %= duration;
+      started = now - time;
+      cursor = 0;
+    }
+    time = Math.min(time, duration);
+    while (cursor < frames.length - 2 && frames[cursor + 1].time <= time) cursor++;
+    const from = frames[cursor], to = frames[cursor + 1];
+    const fraction = (time - from.time) / (to.time - from.time);
+    controls.forEach((set,j) => set(THREE.MathUtils.lerp(from.pose[j], to.pose[j], fraction)));
+    message.textContent = seconds(time) + ' / ' + seconds(duration);
+    if (time >= duration) stopReplay();
+  }
+
   const box = new THREE.Box3().setFromObject(nodes.get(data.nodes[0].id));
   box.getCenter(orbit.target);
   const grid = new THREE.GridHelper(800, 32, 0xb7c4cb, 0xd8dfe2);
@@ -179,8 +293,9 @@ export async function start() {
     m.material.depthWrite=!e.target.checked;
     m.material.needsUpdate=true;
   });
-  document.querySelector('#home').onclick = () => {stop(); controls.forEach((set,j)=>set(data.home[j]));};
+  document.querySelector('#home').onclick = () => {stopReplay(); stop(); controls.forEach((set,j)=>set(data.home[j]));};
   demo.onclick = () => {
+    stopReplay();
     if (playing) {
       playing = false;
       demo.textContent = 'Resume demo';
@@ -236,6 +351,8 @@ export async function start() {
   assembly.disabled = false;
   assembly.onclick = () => {
     if (tour) return endTour();
+    finishRecording();
+    stopReplay();
     stop();
     tour = {start:performance.now(), camera:camera.position.clone(), target:orbit.target.clone(),
       pose:[...pose]};
@@ -273,6 +390,7 @@ export async function start() {
       if (step > stages.length+1) endTour();
     }
     if (playing) animateDemo(now);
+    updateMotion(now);
     renderer.render(scene,camera);
   });
 }
