@@ -42,4 +42,4 @@
 
 ## Credits
 
-[SO-101 CAD](https://github.com/TheRobotStudio/SO-ARM100) by The Robot Studio in collaboration with Hugging Face. [MG996R adaptation](https://github.com/nickthelegend/thenar-arms) by nickthelegend.
+[SO-101 CAD](https://github.com/TheRobotStudio/SO-ARM100) by The Robot Studio in collaboration with Hugging Face. MG996R adaptation by nickthelegend (Thenar Arms).
