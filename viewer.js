@@ -1,3 +1,4 @@
+import {setupUsb} from './usb.js?v=1';
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -139,6 +140,7 @@ export async function start() {
   }
   const demo = document.querySelector('#demo');
   function stop() { blend = 0; playing = false; demo.textContent = 'Play demo'; }
+  let usb;
   const controls = names.map((name,j) => {
     const label = document.createElement('label'), value = document.createElement('output');
     const slider = document.createElement('input');
@@ -159,11 +161,18 @@ export async function start() {
       slider.value = Math.round(angle);
       const [min, max] = data.limits[j];
       slider.style.setProperty('--level', ((slider.value - min) * 100 / (max - min)) + '%');
-      value.textContent = slider.value + '\u00b0';
+      value.textContent = usb?.live && usb.selected(j) ? usb.angleFor(j) + '° USB' : slider.value + '°';
       const axis = axes[j];
       axis.group.rotation.z = radians(pose[j]*axis.factor + axis.offset);
     }
-    slider.oninput = () => {stopReplay(); stop(); set(slider.value);};
+    slider.oninput = () => {
+      const next = slider.value;
+      if (replaying && usb.live) return usb.stop();
+      stopReplay();
+      stop();
+      set(next);
+      usb.queue(j);
+    };
     set(data.home[j]);
     return set;
   });
@@ -234,6 +243,7 @@ export async function start() {
 
   record.onclick = () => {
     if (recording) return finishRecording();
+    if (usb.live && replaying) return usb.stop();
     stopReplay();
     recording = [{time:0, pose:[...pose]}];
     started = performance.now();
@@ -243,14 +253,16 @@ export async function start() {
   };
 
   replay.onclick = () => {
-    if (replaying) return stopReplay();
+    if (replaying) return usb.live ? usb.stop() : stopReplay();
     if (!frames.length || recording) return;
     stop();
     cursor = 0;
+    if (usb.live && !confirm('Move selected servos through this recording' + (loop.checked ? ' repeatedly' : '') + '?')) return;
     started = performance.now();
     replaying = true;
     replay.textContent = 'Stop replay';
-    controls.forEach((set,j) => set(frames[0].pose[j]));
+    controls.forEach((set,j) => { if (!usb.live || usb.selected(j)) set(frames[0].pose[j]); });
+    if (usb.live) usb.replay();
   };
 
   function updateMotion(now) {
@@ -276,7 +288,10 @@ export async function start() {
     while (cursor < frames.length - 2 && frames[cursor + 1].time <= time) cursor++;
     const from = frames[cursor], to = frames[cursor + 1];
     const fraction = (time - from.time) / (to.time - from.time);
-    controls.forEach((set,j) => set(THREE.MathUtils.lerp(from.pose[j], to.pose[j], fraction)));
+    controls.forEach((set,j) => {
+      if (!usb.live || usb.selected(j)) set(THREE.MathUtils.lerp(from.pose[j], to.pose[j], fraction));
+    });
+    if (usb.live) usb.replay();
     message.textContent = seconds(time) + ' / ' + seconds(duration);
     if (time >= duration) stopReplay();
   }
@@ -361,10 +376,13 @@ export async function start() {
     assembly.textContent = 'Show Assembly';
     caption.textContent = subtitle;
     tour = null;
+    document.querySelector("#usbButton").disabled = false;
   }
   assembly.disabled = false;
   assembly.onclick = () => {
+    if (usb.live) return;
     if (tour) return endTour();
+    document.querySelector("#usbButton").disabled = true;
     finishRecording();
     stopReplay();
     stop();
@@ -391,6 +409,14 @@ export async function start() {
     document.querySelector('#fit').disabled = true;
     assembly.textContent = 'Exit assembly';
   };
+  usb = setupUsb({
+    names, limits:data.limits, pose,
+    halt() { stop(); stopReplay(); finishRecording(); },
+    refresh() {
+      controls.forEach((set,j) => set(pose[j]));
+      caption.textContent = usb?.live ? 'Scaled preview · No position feedback' : subtitle;
+    }
+  });
   const mode = new URLSearchParams(location.search).get('mode');
   if (mode === 'demo') demo.click();
   if (mode === 'assembly') assembly.click();
