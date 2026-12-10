@@ -26,6 +26,20 @@
 
 </details>
 
+## Printed parts and 3D assembly
+
+**[View full assembly in 3D](https://evandoh12.github.io/northline-r6-sim/)** · [Watch the exploded assembly](https://evandoh12.github.io/northline-r6-sim/?mode=assembly)
+
+| Printed part | Qty | Position | 3D preview | Print file |
+| --- | ---: | --- | --- | --- |
+| Base | 1 | Clamps to the work surface and carries the base servo | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Base_MG996R_R3) | [STL](stl-print-parts-Base_MG996R_R3.stl) |
+| Shoulder | 1 | Connects the rotating base to the upper arm | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Shoulder_MG996R_R3) | [STL](stl-print-parts-Shoulder_MG996R_R3.stl) |
+| Upper arm | 1 | Spans the shoulder and elbow | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Upper_arm_MG996R_R3) | [STL](stl-print-parts-Upper_arm_MG996R_R3.stl) |
+| Forearm | 1 | Connects the elbow to the wrist | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Forearm_MG996R_R3) | [STL](stl-print-parts-Forearm_MG996R_R3.stl) |
+| Wrist pitch/roll | 1 | Carries the wrist mechanism | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Wrist_pitch_roll_MG996R_R3) | [STL](stl-print-parts-Wrist_pitch_roll_MG996R_R3.stl) |
+| Gripper body | 1 | Supports the gripper servo and fixed side of the grip | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Gripper_body_MG996R_R3) | [STL](stl-print-parts-Gripper_body_MG996R_R3.stl) |
+| Moving jaw | 1 | Closes against the fixed jaw | [View in 3D](https://evandoh12.github.io/northline-r6-sim/?part=Moving_jaw_MG996R_R3) | [STL](stl-print-parts-Moving_jaw_MG996R_R3.stl) |
+
 ## Credits
 
 [SO-101 CAD](https://github.com/TheRobotStudio/SO-ARM100) by The Robot Studio in collaboration with Hugging Face. [MG996R adaptation](https://github.com/nickthelegend/thenar-arms) by nickthelegend.
