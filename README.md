@@ -20,7 +20,7 @@
 <summary><strong>Inspect individual parts and servos</strong></summary>
 
 - Drag to orbit and scroll to zoom. **Reset view** restores the camera.
-- Select a printed part to highlight it in orange. Select it again to clear the highlight.
+- Select a printed part to highlight it in cyan. Select it again to clear the highlight.
 - Tick **Transparent printed parts** to see where the servos sit, or hide the servo hardware to inspect the frame.
 - Use **Dark mode** to switch the workspace colours.
 
