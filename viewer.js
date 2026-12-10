@@ -31,7 +31,7 @@ export async function start() {
     [id, await loader.loadAsync(url)])));
   const printed = [], hardware = [], pieces = [];
   for (const i of data.instances) {
-    const color = data.parts[i.part].includes('print-parts') ? 0xe4a82f : 0x35445a;
+    const color = data.parts[i.part].includes('print-parts') ? 0x13ad9f : 0x25354c;
     const mesh = new THREE.Mesh(meshes.get(i.part), new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide}));
     mesh.position.fromArray(i.position);
     mesh.rotation.set(...i.rotation.map(radians));
@@ -45,17 +45,43 @@ export async function start() {
       button.onclick = () => {
         const select = button.getAttribute("aria-pressed") !== "true";
         document.querySelectorAll("#parts button").forEach(b=>b.setAttribute("aria-pressed","false"));
-        printed.forEach(p=>p.material.color.setHex(0xe4a82f));
+        printed.forEach(p=>p.material.color.setHex(0x13ad9f));
         button.setAttribute("aria-pressed",String(select));
-        if(select) mesh.material.color.setHex(0x367ed4);
+        if(select) mesh.material.color.setHex(0xff7038);
       };
       document.querySelector("#parts").append(button);
     } else hardware.push(mesh);
   }
   const names = ['Base','Shoulder','Elbow','Wrist pitch','Wrist roll','Gripper'];
-  let playing = false, began = 0;
+  let playing = false;
+  let phase = 0;
+  let lastFrame;
+  let blend = 0;
+  const pose = [...data.home];
+  let initialPose = [...pose];
+
+  function animateDemo(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    phase = (phase + dt / 14) % 1;
+    blend = Math.min(1, blend + dt / 1.5);
+    const cycle = phase * Math.PI * 2;
+    const sweep = Math.sin(cycle);
+    const reach = Math.pow(sweep, 4);
+    const grip = THREE.MathUtils.smoothstep(-Math.cos(cycle), -0.24, 0.24);
+    const target = [
+      -48 * sweep,
+      -35 + 30 * reach,
+      48 - 32 * reach,
+      12 * Math.sin(2 * cycle) - 10 * reach,
+      30 * Math.sin(cycle - 0.45),
+      52 - 44 * grip
+    ];
+    const weight = THREE.MathUtils.smootherstep(blend, 0, 1);
+    controls.forEach((set, j) => set(THREE.MathUtils.lerp(initialPose[j], target[j], weight)));
+  }
   const demo = document.querySelector('#demo');
-  function stop() { playing = false; demo.textContent = 'Play demo'; }
+  function stop() { blend = 0; playing = false; demo.textContent = 'Play demo'; }
   const controls = names.map((name,j) => {
     const label = document.createElement('label'), value = document.createElement('output');
     const slider = document.createElement('input');
@@ -72,10 +98,11 @@ export async function start() {
     label.append(name,value,slider,ends);
     document.querySelector('#joints').append(label);
     function set(angle) {
+      pose[j] = Number(angle);
       slider.value = Math.round(angle);
       value.textContent = slider.value + '\u00b0';
       const axis = axes[j];
-      axis.group.rotation.z = radians(Number(slider.value)*axis.factor + axis.offset);
+      axis.group.rotation.z = radians(pose[j]*axis.factor + axis.offset);
     }
     slider.oninput = () => {stop(); set(slider.value);};
     set(data.home[j]);
@@ -102,19 +129,28 @@ export async function start() {
   });
   document.querySelector('#home').onclick = () => {stop(); controls.forEach((set,j)=>set(data.home[j]));};
   demo.onclick = () => {
-    if (playing) return stop();
-    playing = true; began = performance.now(); demo.textContent = 'Pause demo';
+    if (playing) {
+      playing = false;
+      demo.textContent = 'Resume demo';
+      return;
+    }
+    if (!blend) initialPose = [...pose];
+    playing = true;
+    lastFrame = performance.now();
+    demo.textContent = 'Pause demo';
   };
-  new ResizeObserver(() => {
+  function resize() {
     const {width,height} = canvas.parentElement.getBoundingClientRect();
     renderer.setSize(width,height,false); camera.aspect = width/height; camera.updateProjectionMatrix();
-  }).observe(canvas.parentElement);
+  }
+  resize();
+  new ResizeObserver(resize).observe(canvas.parentElement);
   document.querySelector('fieldset').disabled = false;
   document.querySelector('#status').textContent = 'Ready · 6 joints';
   const dark = document.querySelector('#dark');
   function theme() {
     document.body.classList.toggle('dark', dark.checked);
-    scene.background.setHex(dark.checked ? 0x152131 : 0xf1f3f5);
+    scene.background.setHex(dark.checked ? 0x101e2b : 0xe9f1f3);
     grid.material.transparent = dark.checked;
     grid.material.opacity = dark.checked ? 0.2 : 1;
   }
@@ -150,7 +186,7 @@ export async function start() {
     if (tour) return endTour();
     stop();
     tour = {start:performance.now(), camera:camera.position.clone(), target:orbit.target.clone(),
-      pose:Array.from(document.querySelectorAll('#joints input'), e => Number(e.value))};
+      pose:[...pose]};
     controls.forEach((set,j) => set(data.home[j]));
     hardware.forEach(m => m.visible = true);
     for (const p of pieces) {
@@ -171,6 +207,9 @@ export async function start() {
     document.querySelector('#fit').disabled = true;
     assembly.textContent = 'Exit assembly';
   };
+  const mode = new URLSearchParams(location.search).get('mode');
+  if (mode === 'demo') demo.click();
+  if (mode === 'assembly') assembly.click();
   renderer.setAnimationLoop(now => {
     if (tour) {
       const elapsed = (now-tour.start)/1000;
@@ -181,7 +220,7 @@ export async function start() {
         : (Math.floor(step)+1)+' / '+stages.length+' · '+stages[Math.floor(step)].part.split('_MG996R')[0].replaceAll('_',' ');
       if (step > stages.length+1) endTour();
     }
-    if (playing) controls.forEach((set,j) => set(data.home[j]+[35,18,22,18,30,14][j]*Math.sin((now-began)/1800*(1+j/12))));
+    if (playing) animateDemo(now);
     renderer.render(scene,camera);
   });
 }
