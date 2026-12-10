@@ -5,10 +5,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 export async function start() {
   const data = await fetch('./model.json').then(r => r.json());
   const canvas = document.querySelector('canvas');
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf1f3f5);
+  const themeToggle = document.querySelector('#dark');
+  try { themeToggle.checked = localStorage.getItem('r6-dark') !== 'false'; } catch {}
+  document.body.classList.toggle('dark', themeToggle.checked);
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 5000);
   camera.up.set(0,0,1);
   const orbit = new OrbitControls(camera, canvas);
@@ -47,10 +49,8 @@ export async function start() {
       button.onclick = () => location.assign('?part=' + encodeURIComponent(id));
       document.querySelector('#parts').append(button);
     }
-    if (localStorage.getItem('r6-dark') === 'true') {
-      document.body.classList.add('dark');
-      scene.background.setHex(0x101e2b);
-    }
+    document.querySelector('#display').hidden = true;
+    document.querySelector('#status').textContent = 'Part inspection';
     const geometry = await loader.loadAsync(data.parts[requested]).catch(error => {
       document.querySelector('.caption p').textContent = 'Could not load this part. Refresh to retry.';
       throw error;
@@ -58,7 +58,7 @@ export async function start() {
     geometry.center();
     geometry.computeBoundingSphere();
     scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-      color:0x13ad9f, side:THREE.DoubleSide
+      color:0xff6925, side:THREE.DoubleSide
     })));
     function fitPart() {
       const {width, height} = canvas.parentElement.getBoundingClientRect();
@@ -83,7 +83,7 @@ export async function start() {
     [id, await loader.loadAsync(url)])));
   const printed = [], hardware = [], pieces = [];
   for (const i of data.instances) {
-    const color = data.parts[i.part].includes('print-parts') ? 0x13ad9f : 0x25354c;
+    const color = data.parts[i.part].includes('print-parts') ? 0xff6925 : 0x424e62;
     const mesh = new THREE.Mesh(meshes.get(i.part), new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide}));
     mesh.position.fromArray(i.position);
     mesh.rotation.set(...i.rotation.map(radians));
@@ -97,9 +97,9 @@ export async function start() {
       button.onclick = () => {
         const select = button.getAttribute("aria-pressed") !== "true";
         document.querySelectorAll("#parts button").forEach(b=>b.setAttribute("aria-pressed","false"));
-        printed.forEach(p=>p.material.color.setHex(0x13ad9f));
+        printed.forEach(p=>p.material.color.setHex(0xff6925));
         button.setAttribute("aria-pressed",String(select));
-        if(select) mesh.material.color.setHex(0xff7038);
+        if(select) mesh.material.color.setHex(0x28cbef);
       };
       document.querySelector("#parts").append(button);
     } else hardware.push(mesh);
@@ -157,6 +157,8 @@ export async function start() {
     function set(angle) {
       pose[j] = Number(angle);
       slider.value = Math.round(angle);
+      const [min, max] = data.limits[j];
+      slider.style.setProperty('--level', ((slider.value - min) * 100 / (max - min)) + '%');
       value.textContent = slider.value + '\u00b0';
       const axis = axes[j];
       axis.group.rotation.z = radians(pose[j]*axis.factor + axis.offset);
@@ -288,6 +290,7 @@ export async function start() {
   const radius = box.getSize(new THREE.Vector3()).length()/2;
   camera.position.copy(orbit.target).add(new THREE.Vector3(1,-1.6,0.85).normalize().multiplyScalar(radius*3.8));
   orbit.update();
+  const viewDirection = camera.position.clone().sub(orbit.target).normalize();
   orbit.saveState();
   document.querySelector("#fit").onclick = () => orbit.reset();
   document.querySelector("#hardware").onchange = e => hardware.forEach(m=>m.visible=e.target.checked);
@@ -313,20 +316,25 @@ export async function start() {
   };
   function resize() {
     const {width,height} = canvas.parentElement.getBoundingClientRect();
-    renderer.setSize(width,height,false); camera.aspect = width/height; camera.updateProjectionMatrix();
+    renderer.setSize(width,height,false);
+    camera.aspect = width/height;
+    camera.updateProjectionMatrix();
+    orbit.position0.copy(orbit.target0).addScaledVector(viewDirection, radius * 3.6 / Math.min(1, camera.aspect));
+    if (!canvas.dataset.sized) {
+      orbit.reset();
+      canvas.dataset.sized = 'true';
+    }
   }
   resize();
   new ResizeObserver(resize).observe(canvas.parentElement);
   document.querySelector('fieldset').disabled = false;
   document.querySelector('#status').textContent = 'Ready · 6 joints';
-  const dark = document.querySelector('#dark');
+  const dark = themeToggle;
   function theme() {
     document.body.classList.toggle('dark', dark.checked);
-    scene.background.setHex(dark.checked ? 0x101e2b : 0xe9f1f3);
     grid.material.transparent = dark.checked;
-    grid.material.opacity = dark.checked ? 0.2 : 1;
+    grid.material.opacity = dark.checked ? 0.11 : 1;
   }
-  try { dark.checked = localStorage.getItem('r6-dark') === 'true'; } catch {}
   dark.onchange = () => {
     theme();
     try { localStorage.setItem('r6-dark', dark.checked); } catch {}
@@ -348,6 +356,7 @@ export async function start() {
     orbit.target.copy(tour.target);
     orbit.update();
     document.querySelector('fieldset').disabled = false;
+    document.querySelector('#hardware').disabled = false;
     document.querySelector('#fit').disabled = false;
     assembly.textContent = 'Show Assembly';
     caption.textContent = subtitle;
@@ -378,6 +387,7 @@ export async function start() {
     orbit.update();
     spread(() => 0);
     document.querySelector('fieldset').disabled = true;
+    document.querySelector('#hardware').disabled = true;
     document.querySelector('#fit').disabled = true;
     assembly.textContent = 'Exit assembly';
   };

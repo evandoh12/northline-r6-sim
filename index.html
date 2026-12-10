@@ -1,52 +1,124 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Northline R6 · Assembly studio</title>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northline R6 · Robot Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px "Segoe UI",sans-serif;color:#192b41;background:#f4f6f8}header{height:60px;background:#17283f;color:white;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:3px solid #eab74c}header img{width:34px;border-radius:50%}header strong{font-size:20px}header a{margin-left:auto;color:#fff}main{display:grid;grid-template-columns:190px minmax(0,1fr) 270px;min-height:calc(100vh - 60px)}aside{background:white;padding:20px 16px;border:1px solid #dae0e6}h2,legend{font-size:16px;font-weight:650;margin:0 0 15px}h3{font-size:13px;color:#526475;margin:22px 0 8px}button{font:inherit;padding:8px 12px;border:1px solid #ccd5df;border-radius:5px;background:white;color:#223850;cursor:pointer}button:hover,button[aria-pressed=true]{background:#e3edf9;border-color:#8facd1}#parts button{display:block;text-align:left;width:100%;border:0;margin:3px 0;font-size:14px}section{position:relative;min-height:550px;overflow:hidden}canvas{position:absolute;width:100%;height:100%;touch-action:none}.caption,.tools{position:absolute;left:18px}.caption{top:18px;pointer-events:none}.caption h1{font-size:22px;margin:0}.caption p,small{color:#526475}.tools{bottom:18px}fieldset{padding:0;border:0;margin:0}#joints label{display:block;margin:0 0 14px;font-size:14px}output{float:right;color:#315e94;font-variant-numeric:tabular-nums}input[type=range]{display:block;width:100%;accent-color:#346abe;margin:8px 0}.ends{display:flex;justify-content:space-between;color:#697787;font:11px monospace}.actions{display:flex;gap:6px}#demo{background:#245aa4;color:white}.opt{display:block;margin:10px 0;font-size:14px}hr{border:0;border-top:1px solid #dbe2e8;margin:20px 0}#status{font-size:13px;color:#46637a}@media(max-width:960px){main{grid-template-columns:150px minmax(0,1fr) 215px}aside{padding:14px 10px}}@media(max-width:720px){main{display:flex;flex-direction:column}section{order:-1;min-height:50vh}#parts{display:flex;flex-wrap:wrap}#parts button{width:auto}header{padding:0 12px}header span{display:none}}
-body.dark{color-scheme:dark;background:#121e2b;color:#edf3fa}.dark aside,.dark button{background:#203044;color:#edf3fa;border-color:#456}.dark button:hover,.dark button[aria-pressed=true]{background:#354d68}.dark h3,.dark small,.dark .ends,.dark .caption p,.dark output,.dark #status{color:#bdd0e2}
-body {font:16px "Segoe UI",sans-serif;background:#e9f1f3;color:#112f3b}
-header {height:68px;background:#102534;border-bottom:0}
-header span {color:#9ec7cc}
-main {min-height:calc(100vh - 68px)}
-button {border-radius:9px;font-weight:600;transition:background .15s}
-button:hover,#parts button[aria-pressed=true] {background:#d4f4ef;color:#07594e}
-#assembly {margin-left:auto;display:flex;align-items:center;justify-content:center;gap:10px;
-  background:#ff894d;color:#27170d;border:1px solid #ffaf78;padding:11px 19px;
-  font-size:16px;font-weight:700;box-shadow:0 3px 12px #050e1933}
-#assembly::before {content:"";width:15px;height:8px;transform:skewY(-14deg);
-  border:2px solid currentColor;box-shadow:0 3px #ff894d,0 5px currentColor}
-#assembly:hover {background:#ffa16d}
-#assembly:disabled {opacity:.68}
-#demo {background:#007469;border-color:#007469}
-#demo:hover {background:#005b54}
-.actions button {padding:9px 7px;flex:1;font-size:14px}
-input,input[type=range] {accent-color:#008979}
-output {color:#00695f;font-weight:600}
-.caption p {margin:5px 0}
-.dark aside {background:#172b39;border-color:#294353}
-.dark #parts button {background:transparent}
-.dark #parts button:hover,.dark #parts button[aria-pressed=true] {color:#adfff0;background:#17524f}
-.dark input,.dark input[type=range] {accent-color:#47d6bf}
-.dark output {color:#68e1d0}
-.dark hr {border-color:#35505e}
-@media(max-width:720px){
- header {gap:7px;padding:0 9px}header strong {font-size:16px}header img {width:25px}
- #assembly {font-size:14px;padding:10px;gap:7px}
- section {min-height:58vh}main aside:first-child {order:1}
+*{box-sizing:border-box}
+body{
+  --panel:#fff;--ink:#19212b;--soft:#526174;--line:#dce2e8;--well:#eff3f6;
+  --accent:#c3450c;--center:#fff;--edge:#d4dde4;--track:#ccd5dd;
+  margin:0;background:var(--panel);color:var(--ink);font:14px "Segoe UI",sans-serif
 }
-@media(max-width:360px){header img{display:none}}
-#record {color:white;background:#b63143;border-color:#b63143}
-#record[aria-pressed=true] {background:#8b1930}
-#replay:enabled {background:#007469;color:white}
-#macro button:disabled {opacity:.55;cursor:default}
-#macro small {display:block;min-height:36px;font-variant-numeric:tabular-nums}
-#macro h2 {margin-bottom:10px}
+body.dark{
+  color-scheme:dark;--panel:#14181e;--ink:#f1f4f8;--soft:#a4afbe;--line:#2b313a;
+  --well:#20262e;--accent:#ff8b50;--center:#323c47;--edge:#0d1117;--track:#39414b
+}
+header,.brand,.actions,.opt,.tools,#status{display:flex;align-items:center}
+header{height:72px;padding:0 24px;gap:24px;border-bottom:1px solid var(--line)}
+.brand{gap:11px;font:bold italic 21px Arial,sans-serif;letter-spacing:-1px}
+.brand b{color:var(--accent)}
+.brand i{width:30px;height:24px;transform:skew(-20deg);background:linear-gradient(65deg,transparent 38%,#ff7335 39% 61%,transparent 62%);border-inline:8px solid #ff7335}
+#status{margin-right:auto;gap:8px;color:var(--soft);font-size:13px}
+#status::before{content:"";background:#35c894;border-radius:50%;width:7px;height:7px;box-shadow:0 0 0 4px #35c89416}
+main{display:grid;grid-template-columns:clamp(205px,17vw,260px) minmax(0,1fr) clamp(278px,22vw,345px);height:calc(100dvh - 72px)}
+aside{padding:24px 20px;overflow:auto;scrollbar-width:thin}
+aside:first-child{border-right:1px solid var(--line)}
+aside:last-child{border-left:1px solid var(--line)}
+h2,legend{font-size:16px;font-weight:650;margin:0 0 16px;padding:0;letter-spacing:-.3px}
+small,.caption p{color:var(--soft);font-size:13px;line-height:1.5}
+hr{border:0;border-top:1px solid var(--line);margin:23px 0}
+button{cursor:pointer;background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:600 14px "Segoe UI",sans-serif;padding:10px 12px}
+button:enabled:hover{border-color:var(--accent);filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:default}
+#assembly,#demo{background:#ff783c;color:#1c1008;border-color:transparent}
+#assembly{padding:11px 19px}
+#assembly::before{content:"◈";margin-right:9px;font-size:17px}
+#parts button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:transparent;border-color:transparent;font-weight:500;margin:2px 0}
+#parts button::before{content:"";width:10px;height:10px;transform:rotate(30deg) skewY(-15deg);border:1.5px solid var(--soft);border-radius:2px}
+#parts button:hover{background:var(--well)}
+#parts button[aria-pressed=true]{background:#ff783c1a;color:var(--accent)}
+#parts button[aria-pressed=true]::before{background:currentColor;border-color:currentColor}
+#parts{margin-bottom:12px}
+.opt{cursor:pointer;gap:10px;margin:15px 0;font-size:14px}
+.opt input{appearance:none;margin:0;width:32px;height:18px;border-radius:20px;padding:3px;background:var(--track);cursor:pointer;flex:none}
+.opt input::before{display:block;content:"";width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}
+.opt input:checked{background:#eb6326}
+.opt input:checked::before{transform:translateX(14px)}
+section{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,var(--center),var(--edge) 77%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.caption,.tools{position:absolute;left:24px;right:24px}
+.caption{top:23px;pointer-events:none}
+.caption h1{margin:0;font-size:clamp(20px,2vw,30px);letter-spacing:-1px;line-height:1.1}
+.caption p{margin:7px 0}
+.tools{bottom:22px;gap:14px;pointer-events:none}
+.tools button{pointer-events:auto;background:var(--panel)}
+#fit::before{content:"↺";margin-right:7px}
+fieldset{min-width:0;border:0;margin:0;padding:0}
+#joints label{display:block;font-weight:550;margin-bottom:18px;line-height:23px}
+output{float:right;font:600 13px/23px Consolas,monospace;color:var(--accent);background:#fa763514;border-radius:5px;min-width:53px;text-align:center}
+input[type=range]{appearance:none;cursor:pointer;display:block;width:100%;height:5px;margin:13px 0 9px;border-radius:8px;background:linear-gradient(to right,#fe783a var(--level),var(--track) var(--level))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #ff7536;box-shadow:0 1px 4px #0004}
+.ends{display:flex;justify-content:space-between;font:11px Consolas,monospace;color:var(--soft)}
+.actions{gap:8px}
+.actions button{flex:1;padding:10px 4px}
+#record::before{content:"●";color:#fa5263;margin-right:6px}
+#record[aria-pressed=true]{background:#b83042;color:white}
+#demo::before{content:"▶";font-size:11px;margin-right:6px}
+#motionStatus{display:block}
+@media(max-height:830px){
+ aside{padding:17px 16px}#joints label{margin-bottom:11px}hr{margin:16px 0}
+ input[type=range]{margin:9px 0 7px}h2,legend{margin-bottom:12px}
+}
+@media(max-width:860px){
+ main{display:flex;flex-direction:column;height:auto}
+ section{order:-2;height:55dvh;min-height:365px}
+ aside:last-child{order:-1}
+ header{height:62px;gap:8px;padding:0 12px;justify-content:space-between}
+ .brand{font-size:16px;gap:7px}.brand i{width:22px;height:18px;border-inline-width:6px}
+ #assembly{font-size:13px;padding:9px}#assembly::before{margin-right:4px}
+ #status{position:absolute;left:12px;top:65px;z-index:2;margin:0;font-size:11px}
+ .caption{top:28px;left:12px}.tools{left:12px;bottom:12px}.tools small{display:none}
+ #parts{display:flex;flex-wrap:wrap}#parts button{width:auto}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<header><img src="https://avatars.githubusercontent.com/u/312237440?v=4" alt=""><strong>Northline R6</strong><span>Assembly studio</span><button disabled id="assembly">Show Assembly</button></header>
-<main><aside><h2>Assembly explorer</h2><h3>Printed components</h3><div id="parts"></div><hr><small>Select a part to highlight it in the assembly.</small></aside>
-<section><canvas aria-label="Interactive Northline R6 assembly"></canvas><div class="caption"><h1>Northline R6 assembly</h1><p>MG996R · Six-joint CAD model</p></div><div class="tools"><button id="fit">Reset view</button></div></section>
-<aside><fieldset disabled><legend>Joint positions</legend><div id="joints"></div><div class="actions"><button id="demo">Play demo</button><button id="home">Home pose</button></div><hr>
-<div id="macro">
+
+<body class="dark">
+<header>
+  <div class="brand"><i></i>NORTHLINE <b>R6</b></div>
+  <div id="status" role="status">Loading assembly…</div>
+  <button disabled id="assembly">Show Assembly</button>
+</header>
+<main>
+  <aside>
+    <h2>Printed parts</h2>
+    <div id="parts"></div>
+    <small>Select a part to highlight it on the arm.</small>
+    <div id="display">
+      <hr>
+      <h2>Display</h2>
+      <label class="opt"><input id="hardware" type="checkbox" checked>Servo hardware</label>
+      <label class="opt"><input id="transparent" type="checkbox">Transparent parts</label>
+      <label class="opt"><input id="grid" type="checkbox" checked>Floor grid</label>
+      <label class="opt"><input id="dark" type="checkbox" checked>Dark mode</label>
+      <hr>
+      <small>CAD preview only. Collision and load checks are outside this simulation.</small>
+    </div>
+  </aside>
+  <section>
+    <canvas aria-label="Interactive Northline R6 assembly"></canvas>
+    <div class="caption"><h1>Northline R6</h1><p>MG996R · Six-axis simulator</p></div>
+    <div class="tools"><button id="fit">Reset view</button><small>Drag to orbit · Scroll to zoom</small></div>
+  </section>
+  <aside>
+    <fieldset disabled>
+      <legend>Joint controls</legend>
+      <div id="joints"></div>
+      <div class="actions"><button id="demo">Play demo</button><button id="home">Home pose</button></div>
+      <hr>
+      <div id="macro">
   <h2>Motion recorder</h2>
   <div class="actions">
     <button id="record">Record</button>
@@ -55,5 +127,8 @@ output {color:#00695f;font-weight:600}
   <label class="opt"><input type="checkbox" id="loop"> Loop replay</label>
   <small id="motionStatus">Press Record, then move the sliders or play the demo.</small>
 </div>
-<hr><h2>Display</h2><label class="opt"><input type="checkbox" id="dark"> Dark mode</label><label class="opt"><input id="hardware" type="checkbox" checked> Show servo hardware</label><label class="opt"><input id="transparent" type="checkbox"> Transparent printed parts</label><label class="opt"><input id="grid" type="checkbox" checked> Show grid</label></fieldset><p id="status" role="status">Loading assembly…</p><small>CAD preview only. Drag to orbit and scroll to zoom. Collision and load checks are outside this simulation.</small></aside></main>
-<script type="module">import('./viewer.js?v=5').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>
+
+    </fieldset>
+  </aside>
+</main>
+<script type="module">import('./viewer.js?v=6').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>
