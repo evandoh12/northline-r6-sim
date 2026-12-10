@@ -114,20 +114,7 @@ body.live #status{color:var(--accent)}
   <button hidden id="usbStop">Stop live</button>
   <button disabled id="assembly">Show Assembly</button>
 </header>
-<dialog id="usbPanel" aria-labelledby="usbTitle">
-  <div class="actions"><h2 id="usbTitle" style="margin:0;flex:2">Arduino USB</h2><button id="dismissUsb">Close</button></div>
-  <p id="usbMessage" role="status"></p>
-  <small>Use the Northline R6 sketch at 115200 baud. Close Serial Monitor. Connect with the arm supported and test one unloaded servo first.</small>
-  <div class="actions"><button id="connectUsb">Connect USB</button><button id="releaseUsb" disabled>Release all</button></div>
-  <hr>
-  <fieldset id="calibration">
-    <legend>Live joints</legend>
-    <small>Choose which joints can move. The full virtual slider maps to the servo limits below. Reverse swaps the endpoints.</small>
-    <table><thead><tr><th>Joint</th><th>Min °</th><th>Max °</th><th>Reverse</th></tr></thead><tbody id="channels"></tbody></table>
-  </fieldset>
-  <small>Live view shows scaled commands without position feedback. Replay moves all selected joints to the first recorded pose. Stop live halts new commands. Servos may keep holding. Release all removes holding torque and the arm may drop.</small>
-  <div class="actions"><button id="enableLive" disabled>Enable live control</button></div>
-</dialog>
+
 <main>
   <aside>
     <h2>Printed parts</h2>
@@ -168,4 +155,18 @@ body.live #status{color:var(--accent)}
     </fieldset>
   </aside>
 </main>
+<dialog id="usbPanel" aria-labelledby="usbTitle">
+  <div class="actions"><h2 id="usbTitle" style="margin:0;flex:2">Arduino USB</h2><button id="dismissUsb">Close</button></div>
+  <p id="usbMessage" role="status"></p>
+  <small>Use the Northline R6 sketch at 115200 baud. Close Serial Monitor. Connect with the arm supported and test one unloaded servo first.</small>
+  <div class="actions"><button id="connectUsb">Connect USB</button><button id="releaseUsb" disabled>Release all</button></div>
+  <hr>
+  <fieldset id="calibration">
+    <legend>Live joints</legend>
+    <small>Choose which joints can move. The full virtual slider maps to the servo limits below. Reverse swaps the endpoints.</small>
+    <table><thead><tr><th>Joint</th><th>Min °</th><th>Max °</th><th>Reverse</th></tr></thead><tbody id="channels"></tbody></table>
+  </fieldset>
+  <small>Live view shows scaled commands without position feedback. Replay moves all selected joints to the first recorded pose. Stop live halts new commands. Servos may keep holding. Release all removes holding torque and the arm may drop.</small>
+  <div class="actions"><button id="enableLive" disabled>Enable live control</button></div>
+</dialog>
 <script type="module">import('./viewer.js?v=7').then(m=>m.start()).catch(e=>document.querySelector('#status').textContent='Could not load the simulator: '+e.message);</script></html>
