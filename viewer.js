@@ -104,6 +104,11 @@ export async function start() {
       document.querySelector("#parts").append(button);
     } else hardware.push(mesh);
   }
+  // The R3 jaw tips meet 11.409534 degrees past the mesh's neutral pose.
+  const closedAngle = -11.409534;
+  const maxOpening = data.limits[5][1];
+  axes[5].offset = closedAngle;
+  axes[5].factor = (maxOpening - closedAngle) / maxOpening;
   const names = ['Base','Shoulder','Elbow','Wrist pitch','Wrist roll','Gripper'];
   let playing = false;
   let phase = 0;
@@ -127,7 +132,7 @@ export async function start() {
       48 - 32 * reach,
       12 * Math.sin(2 * cycle) - 10 * reach,
       30 * Math.sin(cycle - 0.45),
-      52 - 44 * grip
+      52 * (1 - grip)
     ];
     const weight = THREE.MathUtils.smootherstep(blend, 0, 1);
     controls.forEach((set, j) => set(THREE.MathUtils.lerp(initialPose[j], target[j], weight)));
