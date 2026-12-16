@@ -1,9 +1,10 @@
-<h1 align="center">Northline R6</h1>
+<h1 align="center">VANTA R6</h1>
+<p align="center"><strong>Vanta Labs</strong> · Engineering in Motion</p>
 
 <p align="center">Explore a six-joint robot arm powered by six MG996R servos.</p>
 
 <p align="center">
-  <a href="https://evandoh12.github.io/northline-r6-sim/"><img alt="Play Sim" src="https://img.shields.io/badge/▶_PLAY_SIM-007469?style=for-the-badge"></a>
+  <a href="https://evandoh12.github.io/northline-r6-sim/"><img alt="Play Sim" src="https://img.shields.io/badge/▶_PLAY_SIM-FF5500?style=for-the-badge"></a>
   <a href="https://evandoh12.github.io/northline-r6-sim/?mode=demo"><img alt="Watch demo" src="https://img.shields.io/badge/WATCH_DEMO-173448?style=for-the-badge"></a>
   <a href="https://evandoh12.github.io/northline-r6-sim/?mode=assembly"><img alt="Show Assembly" src="https://img.shields.io/badge/SHOW_ASSEMBLY-E86928?style=for-the-badge"></a>
 </p>
